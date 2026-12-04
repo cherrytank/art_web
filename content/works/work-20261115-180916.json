@@ -13,5 +13,14 @@
   "dimensions": "162 × 112 cm・100P",
   "collection": "",
   "featured": true,
-  "description": []
+  "description": [
+    {
+      "type": "paragraph",
+      "text": "乍看之下，這幅作品的畫面就像一座大大的聚寶盆，一旁匯聚的水流，也像正把財氣一點一點吸進來。"
+    },
+    {
+      "type": "paragraph",
+      "text": "這樣的畫面，讓人不禁聯想到：財源不只滾滾而來，還會如畫中的流水一般，源源不絕、川流不息!"
+    }
+  ]
 }

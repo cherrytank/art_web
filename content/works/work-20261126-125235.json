@@ -13,5 +13,26 @@
   "dimensions": "41 ×53 cm・10P",
   "collection": "",
   "featured": true,
-  "description": []
+  "description": [
+    {
+      "type": "paragraph",
+      "text": "身為宜蘭人，一定都有這樣的煩惱吧！"
+    },
+    {
+      "type": "paragraph",
+      "text": "每到冬天，宜蘭總是濕濕冷冷的，冷就算了，一下雨就是好幾天。"
+    },
+    {
+      "type": "paragraph",
+      "text": "但今年的冬天似乎格外舒服，雖然仍有些寒意，卻少了往年連綿不斷的雨水，偶爾還能享受難得的冬陽。"
+    },
+    {
+      "type": "paragraph",
+      "text": "而這個時節的蘭陽溪，也正如沈老師筆下的景色。淺淺的溪水映著淡藍色的天空，遠山帶著朦朧的藍紫色，河床上成片的白色草穗，在冬陽下顯得格外柔和。"
+    },
+    {
+      "type": "paragraph",
+      "text": "原來，少了幾分雨意的宜蘭冬天，也有如此溫柔迷人的一面。"
+    }
+  ]
 }
