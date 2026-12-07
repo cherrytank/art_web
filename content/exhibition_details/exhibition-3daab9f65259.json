@@ -1,0 +1,59 @@
+{
+  "title_en": "Echoes of the Forest Trail",
+  "subtitle": "沈東榮油畫個展",
+  "artist": "沈東榮 Laurent Shen",
+  "date": "2024.12.14 – 2024.12.25",
+  "address": "臺北市中正區中山南路 21 號",
+  "opening_hours": "每日 09:00 – 18:00",
+  "cover_image": "page-7a2b8d785da7ff2743f256dc3dcd289078274468f28b466ded1dc345c9e76b8e.jpg",
+  "poster_image": "page-e788462bd0d33110e0811d4700636fe6c3b4df043df5b3aa9518b675ded09192.jpg",
+  "kind": "exhibition",
+  "slug": "exhibition-3daab9f65259",
+  "title_zh": "林中路",
+  "year": "2024",
+  "venue": "中正紀念堂第二展廳",
+  "city": "臺北",
+  "cover_alt": "林中路—沈東榮油畫個展",
+  "poster_alt": "林中路—沈東榮油畫個展",
+  "introduction": [
+    {
+      "type": "paragraph",
+      "text": "以「林中路」作為展覽主題，緣於近年在山林中行走所見所感與創作。此系列展出作品以近五年表現台灣山林作品為主，每一座山林，都有屬於自己風格的曲線與色彩，那些矗立在三千公尺高度的出林，藉一步一步親臨、一次一次感動，沈澱許久後，化為一幅幅圖像，希望當你站立畫前，也可同擁雲飛舞與林共鳴、感受台灣山川的美好。"
+    },
+    {
+      "type": "paragraph",
+      "text": "此回展出五十餘件作品，同時也是500號(196.5x333.5cm)玉山日照新作發表。日出金黃光影斜映在玉山山首，狀似帝王座雄偉山形身影俾睨群峰，岩石結理在側光影下層次豐富，更藉以膠砂作底的肌理擬真山體質感、延展出色彩堆疊過程的層次呈現。"
+    },
+    {
+      "type": "paragraph",
+      "text": "畫家沈東榮有哲學碩士與藝術學博士背景，在美學與哲學的訓練基礎上，哲學的思辯讓創作上不停留於物象的描寫，而能扣緊表現美感與物象本質的深層探討。儘管是現實的取材，凝定於畫面的景物，當下可能是光影幻化的難得奇景、電光火石閃過的意念、或僅是記錄平靜山林的瞬間…藉由色調筆觸肌理等表現手法，去延伸在山林中各式故事情感，轉化成一種帶有想像與虛實的畫面。近年鑽研油畫表現水墨山水，透過油彩及水墨兩者不同的凝重厚實、流動空靈等特質表達山水風光，呈現非常直觀而東方的美感感受。"
+    }
+  ],
+  "selected_work_slugs": [],
+  "publication": {
+    "title": "",
+    "image": "",
+    "alt": "",
+    "description": []
+  },
+  "gallery": [
+    "page-5939ce7b44a1bae1c882c76fc5f1cea3dfc2089d399f65e6f958709c69645ffd.jpg",
+    "page-3ce1faedeb1cf30d40c67236a1e4667b689bd15ddf5a1588d56813e8ee13b1d5.jpg",
+    "page-fbfa05eaf0f5cd9ccea20755bb8bed9d6e8e30d204bcecf12fcd6e082ffd5d51.jpg",
+    "page-4eaee457cb8172342e6a4f5dcf75418abb33f0c484fd94d3a4a25b6e66aed7b8.jpg",
+    "page-37a99a63ed10d5e95009a7059c94b803c958e4e41efd451a5b03a9a815828baf.jpg",
+    "page-022894727fd3ac8a1d1a170200c90aca4d7e7a1dae6f98eb5de5edd6e12612f3.jpg",
+    "page-a205c0b08e417e04b50c699cbde613f27f0285e9f78fdd5f40827fd6b4e3e791.jpg",
+    "page-8e4d2e323625f421858f4d394a565d17305b15ced786e1fc409218f2f6dcf6e7.jpg",
+    "page-594df013e8dd4d9f3c0872035facfc817f51bc619c725114a1c6fe0fa3259791.jpg",
+    "page-25fe90abd305f686b33168302a1c6df5b38e016ac8002a544ec4c9c36e716dbf.jpg",
+    "page-719f7bab42abe897a72262c940b840923b2d1f57b788643616a5cfd8fd45dae0.jpg",
+    "page-8b62b62cb2d358c61a8aa00ece8a927f21713ebc9f476b0f77a56914e1363f05.jpg",
+    "page-02b76f8de7822b46ac9e7cf087c314ba707f39bc8ae91e2dc30db4d3e10db5f9.jpg",
+    "page-f88a158462685ddf1247ea8192104ff47dc24cab6ae636b31a48f37a6ca82edf.jpg",
+    "page-ceaac82ac55cc33fe7961fcc3f9922e93e1ff77a661e08dcafa9883ff8b90269.jpg",
+    "page-18f4c1a63041eb00639d0934ab285503dd168234ae362a9553d906ee4e96a659.jpg",
+    "page-87530338a3543a16e4f7869eb758e67ae83b6b54acd83cef73c2e3b56f905723.jpg",
+    "page-6d3b4c462e232a162f033446a89541afb1e3f60b2fee796baa2bb6c40a577e8e.jpg"
+  ]
+}
