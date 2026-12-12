@@ -265,7 +265,7 @@ a.current-exhibition-card:focus-visible { outline: 2px solid var(--accent); outl
 .exhibition-list { display: grid; grid-template-columns: 260px 1fr; gap: clamp(35px, 7vw, 110px); }
 .exhibition-rows { border-top: 1px solid var(--line); }
 .exhibition-row { display: grid; grid-template-columns: 110px 1.5fr 1fr 120px; gap: 24px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--line); }
-.exhibition-row time { font-size: 1.4rem; }
+.exhibition-row time { font-size: clamp(1.05rem, 2vw, 1.35rem); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .exhibition-row h3 { margin: 0; font-size: 1.15rem; font-weight: 400; }
 .exhibition-row h3 a { display: flex; justify-content: space-between; gap: 20px; text-decoration: none; }
 .exhibition-row h3 a span { transition: transform .2s ease; }
@@ -571,3 +571,22 @@ a.current-exhibition-card:focus-visible { outline: 2px solid var(--accent); outl
 .image-lightbox-step[data-step="-1"] { left: 8px; }
 .image-lightbox-step[data-step="1"] { right: 8px; }
 .image-lightbox-media { touch-action: pan-y pinch-zoom; }
+
+.back-to-top {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 15;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper-light);
+  color: #594535;
+  font: 600 11px/1.2 var(--serif);
+  letter-spacing: .08em;
+  box-shadow: 0 3px 14px rgba(55, 45, 35, .15);
+  cursor: pointer;
+}
+.back-to-top span { display: block; font-size: 20px; }
+.back-to-top:hover, .back-to-top:focus-visible { color: white; background: #594535; }

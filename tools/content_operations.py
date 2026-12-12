@@ -55,6 +55,10 @@ def update_history(path: Path, original: str, index: int, detail=None) -> None:
     if detail is None:
         del items[index]
     else:
+        if detail.get("month"):
+            items[index]["month"] = detail["month"]
+        else:
+            items[index].pop("month", None)
         items[index].update(slug=detail["slug"], title=detail["title_zh"],
                             year=detail["year"], city=detail["city"], venue=detail["venue"])
     with NamedTemporaryFile(dir=path.parent, delete=False) as temp:

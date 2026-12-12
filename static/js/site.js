@@ -347,3 +347,14 @@ if (prefersReducedMotion || !('IntersectionObserver' in window)) {
 
   revealItems.forEach((item) => revealObserver.observe(item));
 }
+
+const topButton = document.querySelector('.back-to-top');
+if (topButton) {
+  const updateTopButton = () => { topButton.hidden = window.scrollY < 320; };
+  window.addEventListener('scroll', updateTopButton, { passive: true });
+  window.addEventListener('pageshow', updateTopButton);
+  updateTopButton();
+  topButton.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'instant' : 'smooth' });
+  });
+}

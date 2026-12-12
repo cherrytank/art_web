@@ -506,6 +506,20 @@ def build_works(site: dict[str, Any], works: list[dict[str, Any]]) -> None:
         )
 
 
+def exhibition_month(item: dict[str, Any]) -> str:
+    """優先使用指定月份，舊展覽則從展期起始日取得月份。"""
+    month = str(item.get("month") or "").strip()
+    if not month:
+        match = re.match(r"\s*\d{4}[./年-]\s*(\d{1,2})(?!\d)", item.get("date", ""))
+        month = match.group(1) if match else ""
+    return month.zfill(2) if re.fullmatch(r"0?[1-9]|1[0-2]", month) else ""
+
+
+def exhibition_period(item: dict[str, Any]) -> str:
+    month = exhibition_month(item)
+    return str(item["year"]) + (f".{month}" if month else "")
+
+
 def exhibition_row(item: dict[str, Any], root: str) -> str:
     title = f"《{escape(item['title'])}》"
     if item.get("slug"):
@@ -514,7 +528,7 @@ def exhibition_row(item: dict[str, Any], root: str) -> str:
             f"{title}<span aria-hidden=\"true\">→</span></a>"
         )
     return (
-        f'<article class="exhibition-row"><time>{escape(item["year"])}</time>'
+        f'<article class="exhibition-row"><time>{escape(exhibition_period(item))}</time>'
         f"<h3>{title}</h3><p>{escape(item['venue'])}</p>"
         f"<p>{escape(item['city'])}</p></article>"
     )
@@ -560,6 +574,11 @@ def build_exhibitions(
     details: list[dict[str, Any]],
 ) -> None:
     items = load_json(CONTENT / "exhibitions.json")
+    by_slug = {detail["slug"]: detail for detail in details}
+    for item in items:
+        if not item.get("month"):
+            item["month"] = exhibition_month(by_slug.get(item.get("slug"), {}))
+    items.sort(key=exhibition_period, reverse=True)
     rows = "".join(exhibition_row(item, "../") for item in items)
     current_items = [item for item in items if item.get("current")]
     detail_slugs = {detail["slug"] for detail in details}
@@ -599,7 +618,7 @@ def build_exhibitions(
 
     work_by_slug = {work["slug"]: work for work in works}
     detail_template = read_text(TEMPLATES / "exhibition-detail.html")
-    details = sorted(details, key=lambda item: (item["year"], item["title_zh"]), reverse=True)
+    details = sorted(details, key=exhibition_period, reverse=True)
     for index, detail_data in enumerate(details):
         selected_records: list[dict[str, Any]] = []
         for slug in detail_data.get("selected_work_slugs", []):

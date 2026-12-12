@@ -17,6 +17,13 @@ from image_pipeline import build_responsive_images
 
 
 class ContentTests(unittest.TestCase):
+    def test_exhibition_month_sort_and_date_fallback(self):
+        items = [{"year": "2026"}, {"year": "2025", "month": "12"},
+                 {"year": "2026", "date": "2026.07.01–2026.09.30"},
+                 {"year": "2026", "month": "11", "date": "2026.02.01"}]
+        self.assertEqual(sorted(map(build_site.exhibition_period, items), reverse=True),
+                         ["2026.11", "2026.07", "2026", "2025.12"])
+
     def test_current_exhibition_navigation_and_fallback(self):
         with patch.object(build_site, "load_records", return_value=[{"slug": "current-show"}]), patch.object(build_site, "load_json") as load:
             load.return_value = [{"slug": "current-show", "current": True}]
@@ -335,9 +342,13 @@ class EditorTests(unittest.TestCase):
         i = panel.history_index
         title = next(widget for keys, widget, _ in panel.widgets if keys == ("title_zh",))
         title.input_variable.set("修改後的展覽")
+        month = next(widget for keys, widget, _ in panel.widgets if keys == ("month",))
+        month.input_variable.set("9")
         with patch.object(self.manager.messagebox, "askyesno", return_value=True):
             panel.save()
         summaries[i]["title"] = "修改後的展覽"
+        summaries[i]["month"] = "9"
+        self.assertEqual(panel.data["month"], "9")
         summaries[i]["slug"] = panel.data["slug"]
         self.assertEqual(json.loads((self.root / "content/exhibitions.json").read_text(encoding="utf-8")), summaries)
         self.assertIsNone(panel.history_index)
