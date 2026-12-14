@@ -396,6 +396,13 @@ class WorkForm(ScrollableForm):
         self.canvas.yview_moveto(0)
 
 
+def valid_exhibition_month(month: str) -> bool:
+    if month and not build_site.exhibition_month({"month": month}):
+        messagebox.showerror("月份格式錯誤", "請填入 1 至 12，或留白使用展期的開始月份。")
+        return False
+    return True
+
+
 class ExhibitionForm(ScrollableForm):
     def __init__(self, parent: ttk.Notebook, app: "ContentManager", mode: str = "all") -> None:
         super().__init__(parent)
@@ -404,6 +411,7 @@ class ExhibitionForm(ScrollableForm):
         self.current_choice_keys: dict[str, str] = {}
         self.values = {
             "slug": StringVar(),
+            "month": StringVar(),
             "year": StringVar(value=str(date.today().year)),
             "title_zh": StringVar(),
             "title_en": StringVar(),
@@ -466,6 +474,7 @@ class ExhibitionForm(ScrollableForm):
 
         fields.entry("網址代稱", self.values["slug"], hint="可留白自動產生；若自行填寫，請使用英文小寫、數字與連字號。")
         fields.entry("年份", self.values["year"], required=True)
+        fields.entry("開展月份", self.values["month"], hint="填 1 至 12，留白時依展期開始月份排列。")
         fields.entry("展覽名稱", self.values["title_zh"], required=True)
         fields.entry("英文名稱", self.values["title_en"], hint="沒有正式英文名稱時可留白。")
         fields.entry("展覽類型", self.values["subtitle"], hint="例如：沈東榮油畫個展")
@@ -516,6 +525,9 @@ class ExhibitionForm(ScrollableForm):
     def save(self) -> None:
         title_zh = self.values["title_zh"].get().strip()
         year = self.values["year"].get().strip() or str(date.today().year)
+        month = self.values["month"].get().strip()
+        if not valid_exhibition_month(month):
+            return
         exhibition_date = self.values["date"].get().strip()
         venue = self.values["venue"].get().strip()
         city = self.values["city"].get().strip()
@@ -547,6 +559,7 @@ class ExhibitionForm(ScrollableForm):
             "kind": "exhibition",
             "slug": slug,
             "year": year,
+            "month": month,
             "title_zh": title_zh,
             "title_en": self.values["title_en"].get().strip(),
             "subtitle": self.values["subtitle"].get().strip() or "沈東榮油畫個展",
@@ -574,6 +587,7 @@ class ExhibitionForm(ScrollableForm):
         }
         summary = {
             "year": year,
+            "month": month,
             "title": title_zh,
             "venue": venue,
             "city": city,
@@ -830,7 +844,7 @@ class PageTextForm(ScrollableForm):
                 self.data = dict.fromkeys(("title_en", "subtitle", "artist", "date", "address",
                                            "opening_hours", "cover_image", "poster_image"), "")
                 self.data.update(kind="exhibition", slug=f"exhibition-{uuid4().hex[:12]}",
-                                 title_zh=item["title"], year=item["year"], venue=item["venue"], city=item["city"],
+                                 title_zh=item["title"], year=item["year"], month=item.get("month", ""), venue=item["venue"], city=item["city"],
                                  cover_alt=item["title"], poster_alt=item["title"], introduction=[])
         fields = FormFields(self)
         fields.heading("編輯內容", "選擇項目後修改。文字與主圖一起儲存；原檔會自動備份。")
@@ -939,8 +953,10 @@ class PageTextForm(ScrollableForm):
                 ("dimensions", "尺寸"), ("collection", "典藏資訊（網站只顯示已收藏）")]]
             specs.append((("description",), "作品內文（可留白、支援格式）", "formatted"))
         if self.data.get("kind") == "exhibition":
+            self.data.setdefault("month", "")
             specs = [((key,), label, "text") for key, label in [
                 ("title_zh", "展覽名稱"), ("title_en", "英文名稱"), ("year", "年份"),
+                ("month", "開展月份（1–12，留白依展期）"),
                 ("subtitle", "展覽類型"), ("artist", "藝術家"), ("date", "展期"),
                 ("venue", "展覽地點"), ("city", "城市"), ("address", "地址"), ("opening_hours", "開放時間")]]
             specs.append((("introduction",), "展覽介紹", "formatted"))
@@ -1102,6 +1118,8 @@ class PageTextForm(ScrollableForm):
                     return
                 continue
             target[keys[-1]] = [line.strip() for line in raw.splitlines() if line.strip()] if mode in {"lines", "gallery", "works"} else raw
+        if updated.get("kind") == "exhibition" and not valid_exhibition_month(str(updated["month"])):
+            return
         if updated.get("kind") == "work" and not updated["title_zh"]:
             messagebox.showerror("資料格式錯誤", "作品中文名不能空白。")
             return
@@ -1169,7 +1187,7 @@ class PageTextForm(ScrollableForm):
                 shutil.copy2(summary_path, backup / summary_path.name)
                 for item in summaries:
                     if item.get("slug") == updated["slug"]:
-                        item.update(title=updated["title_zh"], year=updated["year"], venue=updated["venue"], city=updated["city"])
+                        item.update(title=updated["title_zh"], year=updated["year"], month=updated["month"], venue=updated["venue"], city=updated["city"])
                 summary_path.write_text(json.dumps(summaries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
         def complete(_result):
@@ -1482,7 +1500,7 @@ class ManagerWorkspace(ttk.Frame):
             self.baselines[self.active_key] = form_snapshot(self.forms[self.active_key])
 
 
-MANAGER_VERSION = "2026.11.23.1"
+MANAGER_VERSION = "2026.12.12.1"
 MANAGER_TITLE = f"沈東榮網站內容管理器 v{MANAGER_VERSION}"
 
 
