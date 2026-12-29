@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import json
 import os
 import re
@@ -1320,13 +1321,13 @@ class MaintenancePanel(ScrollableForm):
         ttk.Label(self.body, text="網站維護", style="FormTitle.TLabel").grid(row=0, column=0, sticky="w")
         ttk.Label(
             self.body,
-            text="編輯前先同步團隊內容；儲存後可提交並發布。其他檢查及維護工具如下。",
+            text="啟動時自動同步，發布前再次整合。若有衝突，保留本機修改並停止發布。",
             style="Hint.TLabel",
         ).grid(row=1, column=0, sticky="w", pady=(6, 24))
         actions = [
             ("檢查 Git 發布設定", app.check_git, "檢查這台電腦的專案、分支與遠端設定。"),
-            ("同步團隊最新內容", app.sync_git, "編輯前執行；只允許乾淨工作目錄與快轉更新，不覆蓋修改。"),
-            ("提交並發布到 GitHub", app.publish_git, "儲存後執行：檢查遠端、建置、提交網站檔案並推送 main。"),
+            ("同步團隊最新內容", app.sync_git, "更新團隊已發布的檔案，保留本機修改，不上傳。"),
+            ("提交並發布到 GitHub", app.publish_git, "自動整合團隊更新，建置成功後才推送。若有衝突會列出檔名。"),
             ("最佳化圖片並重建網站", app.rebuild, "重新產生各種圖片尺寸與所有 HTML。"),
             ("開啟網站預覽", app.open_preview, "在瀏覽器查看目前網站。"),
             ("打包 EXE", app.package_exe, "背景打包新版管理器，需要本機 Python；完成後開啟輸出資料夾，可從「查看 Log」檢查進度。"),
@@ -1500,7 +1501,7 @@ class ManagerWorkspace(ttk.Frame):
             self.baselines[self.active_key] = form_snapshot(self.forms[self.active_key])
 
 
-MANAGER_VERSION = "2026.12.12.1"
+MANAGER_VERSION = "2026.12.29.1"
 MANAGER_TITLE = f"沈東榮網站內容管理器 v{MANAGER_VERSION}"
 
 
@@ -1644,26 +1645,59 @@ class ContentManager(Tk):
         self._run_job("檢查 Git", lambda progress: git_publish.inspect(ROOT),
                       lambda result: messagebox.showinfo("Git 設定", result))
 
+    def refresh_team(self, startup=False) -> None:
+        if not (ROOT / ".git").exists() and startup:
+            return
+        self._team_job("同步團隊內容", lambda progress: git_publish.sync(ROOT, progress), startup)
+
+    def _team_job(self, label, work, startup=False) -> None:
+        # 同步時暫時隱藏表單，避免輸入新草稿後又被最新檔案取代。
+        if self.busy or self.workspace.dirty_forms():
+            return
+        page = self.workspace.page
+        self.workspace.pack_forget()
+        notice = ttk.Label(self, text=f"{label}中，完成後將自動載入最新內容…", anchor="center")
+        notice.pack(before=self.progress, fill="both", expand=True)
+
+        def finish(result, failed=False):
+            notice.destroy()
+            try:
+                updated = ManagerWorkspace(self, self)
+                if page != updated.page:
+                    updated.show_page(page)
+                self.workspace.destroy()
+                self.workspace = updated
+            finally:
+                self.workspace.pack(before=self.progress, fill="both", expand=True, padx=12, pady=(0, 10))
+            if failed:
+                self.status.set("尚未同步，可繼續編輯。發布前會再檢查，詳情請看 Log。" if startup else "未完成，請確認本機內容後重試。")
+                if not startup:
+                    messagebox.showerror(label, result)
+            else:
+                self.status.set(result)
+                if not startup:
+                    messagebox.showinfo(label, result)
+
+        self._run_job(label, work, finish, on_error=lambda error: finish(error, True))
+
     def sync_git(self) -> None:
         if self.workspace.dirty_forms():
             messagebox.showwarning("尚未儲存", "請先儲存或處理所有草稿，再同步團隊內容。")
             return
-        if messagebox.askyesno("同步團隊內容", "下載 origin/main 的最新內容？同步後請重新開啟管理器。\n本機有未提交修改時將停止，不會自動覆寫。"):
-            self._run_job("同步團隊內容", lambda progress: git_publish.sync(ROOT, progress),
-                          lambda result: messagebox.showinfo("同步完成", result))
+        if messagebox.askyesno("同步團隊內容", "下載團隊最新內容並重新載入表單？\n本機修改會保留，不會上傳。"):
+            self.refresh_team()
 
     def publish_git(self) -> None:
         if self.workspace.dirty_forms():
             messagebox.showwarning("尚未儲存", "請先儲存所有頁面的草稿，再發布到 GitHub。")
             return
         def checked(result):
-            if not messagebox.askyesno("確認提交與推送", result + "\n\n將提交網站來源檔案，並推送 main 上所有尚未推送的提交。\n不包含原始 Word、PPT、EXE 或 dist。確認發布？"):
+            if not messagebox.askyesno("確認提交與推送", result + "\n\n將整合團隊更新、建置網站，並推送本機待發布的網站提交。\n有衝突時保留本機修改並停止。確認發布？"):
                 return
             message = simpledialog.askstring("更新說明", "簡述這次網站更新：", initialvalue="更新網站內容", parent=self)
             if not message or not message.strip():
                 return
-            self._run_job("發布網站", lambda progress: git_publish.publish(ROOT, message.strip(), progress, build_site.build),
-                          lambda result: messagebox.showinfo("已推送，等待部署", result))
+            self._team_job("發布網站", lambda progress: git_publish.publish(ROOT, message.strip(), progress, build_site.build))
         self._run_job("檢查發布目標", lambda progress: git_publish.inspect(ROOT), checked)
 
     def _built(self, report) -> None:
@@ -1702,11 +1736,13 @@ class ContentManager(Tk):
     def _preview_opened(self, url: str) -> None:
         self.status.set(f"本機預覽：{url}（關閉管理器會停止預覽）")
 
-    def _run_job(self, label, work, complete) -> None:
+    def _run_job(self, label, work, complete, on_error=None) -> None:
         if self.busy:
             manager_log.logger.warning("略過重複操作：%s（目前仍有工作執行中）", label)
             return
         started = time.monotonic()
+        # 讓舊表單的 Tk 變數在主執行緒釋放，避免背景 Git 工作卡住。
+        gc.collect()
         manager_log.logger.info("開始工作：%s", label)
         self.busy = True
         self.status.set(label + "…首次處理新圖片可能需要幾分鐘")
@@ -1740,6 +1776,9 @@ class ContentManager(Tk):
                             widget.state(["!disabled", *states])
                     if event == "error":
                         manager_log.logger.error("工作失敗：%s；耗時 %.2f 秒", label, time.monotonic() - started)
+                        if on_error:
+                            on_error(value)
+                            return
                         self.status.set("處理失敗；已儲存的資料仍保留，可修正後重試")
                         messagebox.showerror("處理失敗", value)
                     else:
@@ -1855,6 +1894,7 @@ def main() -> None:
         app.close()
         print("Content manager UI initialized successfully.")
         return
+    app.refresh_team(startup=True)
     app.mainloop()
 
 

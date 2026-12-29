@@ -110,6 +110,17 @@ class ResponsiveGuiTests(unittest.TestCase):
             time.sleep(.01)
         self.assertFalse(self.app.busy)
 
+    def test_startup_sync_reloads_forms_and_offline_still_allows_editing(self):
+        with patch.object(self.manager.git_publish, "sync", side_effect=["已同步", ValueError("離線")]):
+            self.app.refresh_team(startup=True)
+            self.wait_job()
+            self.assertEqual(self.app.status.get(), "已同步")
+            self.app.refresh_team(startup=True)
+            self.wait_job()
+            self.assertIn("可繼續編輯", self.app.status.get())
+            self.app.workspace.show_page("works")
+            self.assertEqual(self.app.workspace.page, "works")
+
     def test_ui_heartbeat_runs_during_background_work_and_rejects_overlap(self):
         gate = threading.Event()
         heartbeat = []

@@ -20,6 +20,7 @@ function environment(path, hash = '', saved = {}) {
       getElementById: () => row,
     },
     workSearch: { value: '玉山' }, workYear: { value: '2026' },
+    oldestFirst: true, setWorkOrder: oldest => { state.oldestFirst = oldest; },
     filterWorks: () => { state.filtered = true; },
     articleFilters: [{ dataset: { articleFilter: 'art-criticism' }, click: () => {state.category = 'art-criticism';} }],
     requestAnimationFrame: callback => callback(),
@@ -41,6 +42,7 @@ returned.state.restore();
 assert.equal(returned.state.scrolled, true);
 assert.equal(returned.context.workSearch.value, '玉山');
 assert.equal(returned.context.workYear.value, '2026');
+assert.equal(returned.state.oldestFirst, true);
 assert.equal(returned.state.category, 'art-criticism');
 const direct = environment('/works/work-026012/index.html');
 assert.equal(direct.back.href, '../index.html');

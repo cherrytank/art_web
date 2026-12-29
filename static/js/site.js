@@ -87,6 +87,28 @@ const workSearch = document.querySelector('[data-work-search]');
 const workSearchForm = document.querySelector('[data-work-search-form]');
 const workYear = document.querySelector('[data-work-year]');
 const workCards = [...document.querySelectorAll('.work-card')];
+const workGrid = document.querySelector('[data-work-grid]');
+const workSort = document.querySelector('[data-work-sort]');
+let oldestFirst = false;
+
+function setWorkOrder(oldest) {
+  if (!workSort || !workGrid || oldest === oldestFirst) return;
+  oldestFirst = oldest;
+  // 只調整年份順序，同年維持建置時的編號升序，未填年份的作品排最後。
+  const ordered = oldest ? [...workCards].sort((a, b) =>
+    (Number(a.dataset.year) || Infinity) - (Number(b.dataset.year) || Infinity)
+  ) : workCards;
+  workGrid.append(...ordered);
+  workSort.textContent = oldest ? '↑ 舊到新' : '↓ 新到舊';
+  workSort.setAttribute('aria-label', oldest
+    ? '目前由舊到新，切換為由新到舊'
+    : '目前由新到舊，切換為由舊到新');
+}
+
+if (workSort && workGrid) {
+  workSort.hidden = false;
+  workSort.addEventListener('click', () => setWorkOrder(!oldestFirst));
+}
 
 function filterWorks() {
   if (!workCards.length) return;
@@ -142,6 +164,7 @@ document.querySelectorAll('.work-card a, .article-row a').forEach((link) => {
     const visit = {
       url: `${location.pathname}${location.search}#${card.id}`,
       search: workSearch?.value || '', year: workYear?.value || 'all',
+      oldestFirst,
       category: document.querySelector('[data-article-filter].is-active')?.dataset.articleFilter || 'all',
     };
     try {
@@ -165,6 +188,7 @@ function restoreList() {
   if (saved && saved.url.endsWith(location.hash)) {
     if (workSearch) workSearch.value = saved.search;
     if (workYear) workYear.value = saved.year;
+    setWorkOrder(saved.oldestFirst === true);
     filterWorks();
     articleFilters.find(button => button.dataset.articleFilter === saved.category)?.click();
   }

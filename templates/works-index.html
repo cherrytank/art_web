@@ -14,6 +14,9 @@
       <label class="search-field"><span>搜尋作品 Search Artworks</span><span class="search-control"><input type="search" placeholder="作品名稱、編號或年份 Artwork title, number, or year" data-work-search><button type="submit">搜尋</button></span></label>
     </form>
     <label class="select-field"><span>年份 Year</span><select data-work-year><option value="all">全部年份 All years</option>{{year_options}}</select></label>
+    <button class="work-sort" type="button" data-work-sort aria-label="目前由新到舊，切換為由舊到新" hidden>
+      <span aria-hidden="true">↓</span> 新到舊
+    </button>
     <p class="result-count" aria-live="polite" data-work-count>{{work_count}} 件作品</p>
   </div>
   <div class="works-grid" data-work-grid>{{works}}</div>

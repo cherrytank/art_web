@@ -65,6 +65,7 @@ def main() -> int:
                 args.report.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
             app.destroy()
             return 0
+        app.refresh_team(startup=True)
         app.mainloop()
         return 0
     except Exception:
