@@ -8,6 +8,7 @@ GitHub Pages deployment share exactly the same image workflow.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import re
@@ -89,7 +90,7 @@ def _output_stem(source: Path) -> str:
     return f"{readable}-{digest}"
 
 
-def _generate_one(source: Path, output_dir: Path, output_stem: str) -> ResponsiveImage:
+def _generate_one(source: Path, output_dir: Path, output_stem: str, *, fast: bool = False) -> ResponsiveImage:
     try:
         with Image.open(source) as opened:
             if getattr(opened, "is_animated", False) and opened.format not in {"JPEG", "MPO"}:
@@ -106,10 +107,12 @@ def _generate_one(source: Path, output_dir: Path, output_stem: str) -> Responsiv
     variants: list[ImageVariant] = []
     for width in _candidate_widths(image.width):
         height = max(1, round(image.height * width / image.width))
-        resized = image if width == image.width else image.resize((width, height), Image.Resampling.LANCZOS)
+        resized = image if width == image.width else image.resize(
+            (width, height), Image.Resampling.LANCZOS, reducing_gap=2.0 if fast else None
+        )
         filename = f"{output_stem}-{width}w.webp"
         target = output_dir / filename
-        resized.save(target, "WEBP", quality=WEBP_QUALITY, method=6)
+        resized.save(target, "WEBP", quality=WEBP_QUALITY, method=1 if fast else 6)
         variants.append(
             ImageVariant(
                 width=width,
@@ -132,6 +135,7 @@ def build_responsive_images(
     output_dir: Path,
     *,
     cache_dir: Path | None = None,
+    cloud_build: bool = False,
     progress=None,
 ) -> tuple[dict[str, ResponsiveImage], ImageBuildReport]:
     """Generate responsive variants for every supported source image."""
@@ -143,39 +147,33 @@ def build_responsive_images(
 
     catalog: dict[str, ResponsiveImage] = {}
     used_stems: set[str] = set()
-    for index, source in enumerate(sources, start=1):
-        output_stem = _output_stem(source)
-        if output_stem in used_stems:
-            digest = hashlib.sha1(source.name.encode("utf-8")).hexdigest()[:8]
-            output_stem = f"{output_stem}-{digest}"
-        used_stems.add(output_stem)
-        if progress:
-            progress(f"圖片 {index}/{len(sources)}：{source.name}")
-        if cache_dir is None:
-            catalog[source.name] = _generate_one(source, output_dir, output_stem)
-            continue
-        digest = hashlib.sha256(f"v1:{output_stem}:{RESPONSIVE_WIDTHS}:{WEBP_QUALITY}".encode())
-        with source.open("rb") as stream:
-            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(chunk)
-        bucket = cache_dir / digest.hexdigest()
-        manifest = bucket / "metadata.json"
-        asset = None
-        try:
-            metadata = json.loads(manifest.read_text(encoding="utf-8"))
-            variants = tuple(ImageVariant(**item) for item in metadata["variants"])
-            if variants and all((bucket / v.filename).is_file() and (bucket / v.filename).stat().st_size == v.size_bytes for v in variants):
-                asset = ResponsiveImage(source.name, metadata["width"], metadata["height"], variants)
-        except (OSError, ValueError, KeyError, TypeError):
-            pass
-        if asset is None:
-            bucket.mkdir(parents=True, exist_ok=True)
-            asset = _generate_one(source, bucket, output_stem)
-            from dataclasses import asdict
-            manifest.write_text(json.dumps(asdict(asset)), encoding="utf-8")
-        for variant in asset.variants:
-            shutil.copy2(bucket / variant.filename, output_dir / variant.filename)
-        catalog[source.name] = asset
+    jobs = []
+    for source in sources:
+        stem = _output_stem(source)
+        if stem in used_stems:
+            suffix = hashlib.sha1(source.name.encode("utf-8")).hexdigest()[:8]
+            stem = f"{stem}-{suffix}"
+        used_stems.add(stem)
+        jobs.append((source, stem))
+
+    if cloud_build:
+        # Pages 每次從新環境建置，直接輸出網站圖片，限制並行數以控制記憶體。
+        def generate(job):
+            source, stem = job
+            return _generate_one(source, output_dir, stem, fast=True)
+
+        print(f"開始處理 {len(jobs)} 張圖片", flush=True)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for index, asset in enumerate(pool.map(generate, jobs), start=1):
+                catalog[asset.source_name] = asset
+                if index % 25 == 0 or index == len(jobs):
+                    print(f"圖片完成 {index}/{len(jobs)}", flush=True)
+    else:
+        for index, (source, output_stem) in enumerate(jobs, start=1):
+            if progress:
+                progress(f"圖片 {index}/{len(sources)}：{source.name}")
+            catalog[source.name] = _local_image(source, output_dir, output_stem, cache_dir)
+
     report = ImageBuildReport(
         source_count=len(sources),
         variant_count=sum(len(asset.variants) for asset in catalog.values()),
@@ -187,3 +185,31 @@ def build_responsive_images(
         ),
     )
     return catalog, report
+
+
+def _local_image(source: Path, output_dir: Path, output_stem: str, cache_dir: Path | None) -> ResponsiveImage:
+    """本機保留原有圖片快取，僅重新處理變動的檔案。"""
+    if cache_dir is None:
+        return _generate_one(source, output_dir, output_stem)
+    digest = hashlib.sha256(f"v1:{output_stem}:{RESPONSIVE_WIDTHS}:{WEBP_QUALITY}".encode())
+    with source.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    bucket = cache_dir / digest.hexdigest()
+    manifest = bucket / "metadata.json"
+    asset = None
+    try:
+        metadata = json.loads(manifest.read_text(encoding="utf-8"))
+        variants = tuple(ImageVariant(**item) for item in metadata["variants"])
+        if variants and all((bucket / v.filename).is_file() and (bucket / v.filename).stat().st_size == v.size_bytes for v in variants):
+            asset = ResponsiveImage(source.name, metadata["width"], metadata["height"], variants)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    if asset is None:
+        bucket.mkdir(parents=True, exist_ok=True)
+        asset = _generate_one(source, bucket, output_stem)
+        from dataclasses import asdict
+        manifest.write_text(json.dumps(asdict(asset)), encoding="utf-8")
+    for variant in asset.variants:
+        shutil.copy2(bucket / variant.filename, output_dir / variant.filename)
+    return asset

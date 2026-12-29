@@ -952,7 +952,8 @@ def _build_current(progress=None) -> BuildReport:
     (DIST / "assets" / "images").mkdir(parents=True)
     shutil.copy2(ROOT / "static" / "favicon.svg", DIST / "assets" / "favicon.svg")
     IMAGE_CATALOG, image_report = build_responsive_images(
-        IMAGE_SOURCE, RESPONSIVE_OUTPUT, cache_dir=ROOT / ".codex-work/image-cache", progress=progress)
+        IMAGE_SOURCE, RESPONSIVE_OUTPUT, cache_dir=ROOT / ".codex-work/image-cache",
+        cloud_build=os.environ.get("CF_PAGES") == "1", progress=progress)
     if progress:
         progress("圖片已完成，產生各頁 HTML…")
 
@@ -977,4 +978,5 @@ def _build_current(progress=None) -> BuildReport:
 
 
 if __name__ == "__main__":
+    print("開始建置靜態網站", flush=True)
     build()
