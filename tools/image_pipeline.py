@@ -3,7 +3,7 @@
 Original images stay in ``static/assets/images`` as the editable source. Every
 site build creates delivery-sized copies in ``dist/assets/images/responsive``.
 Keeping this work in one module lets the CLI, desktop UI, validation, and
-GitHub Pages deployment share exactly the same image workflow.
+Cloudflare Pages deployment share the same image workflow.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import hashlib
 import json
 import re
 import shutil
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 try:
@@ -136,6 +136,7 @@ def build_responsive_images(
     *,
     cache_dir: Path | None = None,
     cloud_build: bool = False,
+    actions_cache: Path | None = None,
     progress=None,
 ) -> tuple[dict[str, ResponsiveImage], ImageBuildReport]:
     """Generate responsive variants for every supported source image."""
@@ -157,22 +158,31 @@ def build_responsive_images(
         jobs.append((source, stem))
 
     if cloud_build:
-        # Pages 每次從新環境建置，直接輸出網站圖片，限制並行數以控制記憶體。
+        # GitHub Actions 使用專用快取，Cloudflare 直接建置時仍可無快取執行。
         def generate(job):
             source, stem = job
-            return _generate_one(source, output_dir, stem, fast=True)
+            return _cached_image(source, output_dir, stem, actions_cache, fast=True)
 
         print(f"開始處理 {len(jobs)} 張圖片", flush=True)
+        reused = 0
+        active = set()
         with ThreadPoolExecutor(max_workers=2) as pool:
-            for index, asset in enumerate(pool.map(generate, jobs), start=1):
+            for index, (asset, hit, bucket) in enumerate(pool.map(generate, jobs), start=1):
                 catalog[asset.source_name] = asset
+                reused += int(hit)
+                active.add(bucket)
                 if index % 25 == 0 or index == len(jobs):
-                    print(f"圖片完成 {index}/{len(jobs)}", flush=True)
+                    print(f"圖片完成 {index}/{len(jobs)}，沿用 {reused}，轉檔 {index - reused}", flush=True)
+        # 僅清理 Actions 專用目錄內已刪除或替換的圖片，避免快取越存越大。
+        if actions_cache and actions_cache.is_dir():
+            for bucket in actions_cache.iterdir():
+                if bucket not in active and re.fullmatch(r"[0-9a-f]{64}", bucket.name) and bucket.is_dir():
+                    shutil.rmtree(bucket)
     else:
         for index, (source, output_stem) in enumerate(jobs, start=1):
             if progress:
                 progress(f"圖片 {index}/{len(sources)}：{source.name}")
-            catalog[source.name] = _local_image(source, output_dir, output_stem, cache_dir)
+            catalog[source.name] = _cached_image(source, output_dir, output_stem, cache_dir)[0]
 
     report = ImageBuildReport(
         source_count=len(sources),
@@ -187,11 +197,14 @@ def build_responsive_images(
     return catalog, report
 
 
-def _local_image(source: Path, output_dir: Path, output_stem: str, cache_dir: Path | None) -> ResponsiveImage:
-    """本機保留原有圖片快取，僅重新處理變動的檔案。"""
+def _cached_image(
+    source: Path, output_dir: Path, output_stem: str, cache_dir: Path | None, *, fast: bool = False
+) -> tuple[ResponsiveImage, bool, Path | None]:
+    """回傳圖片資料、是否沿用快取及本次使用的快取目錄。"""
     if cache_dir is None:
-        return _generate_one(source, output_dir, output_stem)
-    digest = hashlib.sha256(f"v1:{output_stem}:{RESPONSIVE_WIDTHS}:{WEBP_QUALITY}".encode())
+        return _generate_one(source, output_dir, output_stem, fast=fast), False, None
+    version = "fast-v1" if fast else "v1"
+    digest = hashlib.sha256(f"{version}:{output_stem}:{RESPONSIVE_WIDTHS}:{WEBP_QUALITY}".encode())
     with source.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
@@ -205,11 +218,11 @@ def _local_image(source: Path, output_dir: Path, output_stem: str, cache_dir: Pa
             asset = ResponsiveImage(source.name, metadata["width"], metadata["height"], variants)
     except (OSError, ValueError, KeyError, TypeError):
         pass
-    if asset is None:
+    hit = asset is not None
+    if not hit:
         bucket.mkdir(parents=True, exist_ok=True)
-        asset = _generate_one(source, bucket, output_stem)
-        from dataclasses import asdict
+        asset = _generate_one(source, bucket, output_stem, fast=fast)
         manifest.write_text(json.dumps(asdict(asset)), encoding="utf-8")
     for variant in asset.variants:
         shutil.copy2(bucket / variant.filename, output_dir / variant.filename)
-    return asset
+    return asset, hit, bucket

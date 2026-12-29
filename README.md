@@ -1,6 +1,6 @@
 # 沈東榮油畫藝術家網站
 
-依照 `網站模板風格架構ppt.pptx` 製作的純靜態響應式網站。網站不使用資料庫或後端；文章與作品由 JSON 管理，再由 Python 產生固定格式的 HTML，可直接部署到 GitHub Pages。
+依照 `網站模板風格架構ppt.pptx` 製作的純靜態響應式網站。網站不使用資料庫或後端；文章與作品由 JSON 管理，再由 Python 產生固定格式的 HTML，由 GitHub Actions 建置並發布至 Cloudflare Pages。
 
 ## 最簡單的操作方式：內容管理視窗
 
@@ -20,7 +20,7 @@
 
 左側「出版品 → 編輯內容」可修改書名、年份、摘要、正文與封面；「＋新增出版品」預設就是出版品分類。修改書名且未另改標題換行時，會自動清除舊的手動換行標題，避免詳細頁仍顯示舊書名。網站上的出版品分類及既有網址不變。
 
-一般儲存僅更新本機檔案；「預覽與維護 → 提交並發布到 GitHub」才會在確認後提交、推送。目前為未簽章的 Windows x64 程式，Windows 可能提示來源未知，請先確認檔案來源。`release/` 已排除 Git，避免將建置檔送上 GitHub Pages。三台電腦都必須換成新版 EXE，單純拉取程式碼不會更新舊 EXE。
+一般儲存僅更新本機檔案；「預覽與維護 → 提交並發布到 GitHub」才會在確認後提交、推送。目前為未簽章的 Windows x64 程式，Windows 可能提示來源未知，請先確認檔案來源。`release/` 已排除 Git，避免將建置檔送到 GitHub。三台電腦都必須換成新版 EXE，單純拉取程式碼不會更新舊 EXE。
 
 程式碼修改後需重新打包 EXE；只修改網站文案或圖片則不用。先關閉舊的內容管理器，在專案資料夾開啟 PowerShell 或命令提示字元，執行一個指令：
 
@@ -139,7 +139,7 @@ python tools/add_content.py work
 
 ## 圖片最佳化流程
 
-不論使用 GUI、`add_content.py`、`build_site.py` 或 GitHub Pages 部署，都會執行同一套流程：
+不論使用 GUI、`add_content.py`、`build_site.py` 或 GitHub Actions 建置，都會執行同一套流程：
 
 - 為每張圖片產生最接近 `480`、`800`、`1200`、`1800` 像素的 WebP 版本，不會放大原圖，也不會把超過網站顯示需求的 4K 原圖送到瀏覽器。
 - HTML 自動加入 `srcset`、`sizes`、`width`、`height` 與非同步解碼設定。
@@ -211,7 +211,7 @@ python tools/add_content.py article `
 
 目前已依 `3_作品works/2026作品集.pptx` 收錄 20 件 2026 作品；`山行` 與 `荷塘春色` 的局部圖會在詳細頁形成可觸控左右滑動的圖庫。未提供的英文題名與作品文案保持留白，可日後透過管理視窗補入。
 
-## GitHub Pages 部署
+## GitHub Actions 建置與 Cloudflare Pages 部署
 
 ### 三人協作與管理器發布
 
@@ -229,7 +229,11 @@ flowchart LR
     A[同步團隊內容] --> B[編輯與儲存]
     B --> C[本機預覽]
     C --> D[確認提交與推送]
-    D --> E[GitHub Actions 部署]
+    D --> E[GitHub Actions 還原圖片快取]
+    E --> F[轉換缺少或已修改的圖片]
+    F --> G[產生 HTML 並驗證網站]
+    G --> H[儲存圖片快取]
+    H --> I[發布 dist 到 Cloudflare Pages]
 ```
 
 發布包含網站來源目錄 `content`、`static`、`templates`、`tools`、`.github` 與專案依賴、README、忽略設定；不會新加入 Word、PPT、EXE、dist。已存在的本機提交也會一起推送，請確認對話框內容。已有暫存檔案時會停止，避免混入另一項工作。
@@ -238,22 +242,20 @@ flowchart LR
 
 「推送成功」不代表部署完成，請另到 GitHub Actions 確認。這個按鈕使用各電腦原本的 Git 登入；如權限失敗，先在該電腦終端機確認 `git push origin main` 可以使用，再重試。按鈕錯誤會顯示訊息並寫入 `.codex-work/logs/manager.log`，可按「查看 Log」閱讀；EXE 啟動錯誤在 `%LOCALAPPDATA%/ShenSiteManager/startup-error.log`。
 
-專案已包含 `.github/workflows/pages.yml`。推送到 `main` 後，GitHub Actions 會安裝 Pillow、自動最佳化圖片、執行 Python 建置、產生正確的社群分享網址，並部署 `dist/`。
+### 管理員首次設定
 
-1. 在 GitHub 建立空白 repository。
-2. 在本資料夾執行：
+1. 進入 [Cloudflare](https://dash.cloudflare.com/) 的 Workers & Pages，確認既有 Pages 專案為 `art-web`、正式分支為 `main`。複製該專案所屬帳號的 Account ID，請勿使用網域的 Zone ID。
+2. 到 [API Tokens](https://dash.cloudflare.com/profile/api-tokens) → Create Token → Custom token → Get started。名稱可填 `art-web-deploy`，權限選 **Account → Cloudflare Pages → Edit**，Account Resources 限定網站所在帳號。建立並複製 Token，請勿放進程式、聊天或 Git。
+3. 到 [GitHub Actions Secrets](https://github.com/cherrytank/art_web/settings/secrets/actions) → New repository secret，分別新增 `CLOUDFLARE_ACCOUNT_ID` 與 `CLOUDFLARE_API_TOKEN`，填入前兩步的值。三位編輯者共用同一套部署流程，個人電腦無需保存 Token。
+4. 開啟 [Deploy to Cloudflare Pages](https://github.com/cherrytank/art_web/actions/workflows/cloudflare-pages.yml)，按 **Run workflow**，選 `main` 並執行。若正在建置，等該次結束再決定是否重跑。缺少憑證時「檢查 Cloudflare 發布設定」會失敗，設定完成後可重跑。GitHub Pages 保持關閉。
+5. 確認「發布到 Cloudflare Pages」成功，開啟 [正式站](https://shentungjung.com/) 確認內容。再到 Cloudflare → Workers & Pages → art-web → Settings → Build → Branch control，保持正式分支 `main`，關閉 **Enable automatic production branch deployments** 並儲存。若不需要分支預覽，可將 Preview branch 設為 None。保留原專案、網域及 DNS。切換前兩套流程可能同時執行。
 
-```powershell
-git init
-git add .
-git commit -m "Create artist portfolio site"
-git branch -M main
-git remote add origin https://github.com/YOUR_NAME/YOUR_REPOSITORY.git
-git push -u origin main
-```
+### 圖片快取和故障排查
 
-3. 到 repository 的 **Settings → Pages**，將 **Source** 設為 **GitHub Actions**。
-4. 等候 Actions 完成後即可取得公開網址。之後每次推送到 `main` 都會自動更新。
+- 工作流程在 `.github/workflows/cloudflare-pages.yml`，發布目錄為 `dist/`，分享網址使用 `https://shentungjung.com`。日後推送 `main` 即自動執行。
+- 「建置並驗證網站」會列出沿用與轉檔張數。第一次完整轉檔，之後依原圖內容及輸出設定判斷。只改文案時仍會下載原始碼、讀取圖片、重建與驗證 HTML，但快取完整時轉檔為 0 張。
+- 快取保存在 GitHub Actions，和本機管理器分開。超過七天未使用、空間不足、依賴或圖片流程版本變動時可能需要完整轉檔。刪除原圖後，下一次建置不會再輸出該圖。
+- 若權限錯誤，核對 Token 範圍、Account ID 及專案名稱。若需暫時恢復原部署方式，先停用新工作流程，再重新啟用 Cloudflare 正式分支自動建置。
 
 ## 驗證
 

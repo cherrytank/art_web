@@ -47,6 +47,39 @@ class BuildSafetyTests(unittest.TestCase):
                 image_pipeline.build_responsive_images(source, root / "three", cache_dir=root / "cache")
                 self.assertEqual(generate.call_count, 2)
 
+    def test_actions_only_converts_new_changed_or_missing_images(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source"
+            source.mkdir()
+            cache = root / "actions-images"
+
+            def build(folder):
+                return image_pipeline.build_responsive_images(
+                    source, root / folder, cloud_build=True, actions_cache=cache
+                )[0]
+
+            for name in ("keep", "change", "delete"):
+                Image.new("RGB", (60, 40), "red").save(source / f"{name}.png")
+            initial = build("first")
+            with patch.object(image_pipeline, "_generate_one", wraps=image_pipeline._generate_one) as generate:
+                self.assertEqual(initial, build("unchanged"))
+                generate.assert_not_called()
+                Image.new("RGB", (60, 40), "blue").save(source / "change.png")
+                Image.new("RGB", (60, 40), "green").save(source / "new.png")
+                (source / "delete.png").unlink()
+                updated = build("changed")
+                self.assertEqual(set(updated), {"keep.png", "change.png", "new.png"})
+                self.assertCountEqual([call.args[0].name for call in generate.call_args_list],
+                                      ["change.png", "new.png"])
+                self.assertEqual(len(list(cache.iterdir())), 3)
+                self.assertFalse(list((root / "changed").glob("delete-*.webp")))
+                next(cache.rglob("keep-*.webp")).unlink()
+                generate.reset_mock()
+                build("repaired")
+                generate.assert_called_once()
+                self.assertEqual(generate.call_args.args[0].name, "keep.png")
+
     def test_worker_errors_are_reported_without_raising_on_ui_thread(self):
         job = LocalJob(lambda progress: 1 / 0)
         job.start()

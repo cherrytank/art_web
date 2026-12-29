@@ -1,0 +1,71 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-production
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements.txt
+
+      # 直接讀取 Git 的圖片目錄版本，避免在計算快取鍵時再掃描數 GB 原圖。
+      - name: 計算圖片版本
+        id: images
+        run: echo "tree=$(git rev-parse HEAD:static/assets/images)" >> "$GITHUB_OUTPUT"
+
+      - name: 還原圖片快取
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .codex-work/actions-images
+          key: webp-v1-${{ hashFiles('requirements.txt', 'tools/image_pipeline.py') }}-${{ steps.images.outputs.tree }}
+          restore-keys: |
+            webp-v1-${{ hashFiles('requirements.txt', 'tools/image_pipeline.py') }}-
+
+      - name: 建置並驗證網站
+        env:
+          SITE_URL: https://shentungjung.com
+          SITE_ACTIONS_CACHE: "1"
+        run: python -u tools/validate_site.py
+
+      # 在部署前儲存，首次設定憑證時可直接重用已完成的圖片。
+      - name: 儲存圖片快取
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .codex-work/actions-images
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: 檢查 Cloudflare 發布設定
+        env:
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [[ -z "$ACCOUNT_ID" || -z "$API_TOKEN" ]]; then
+            echo "::error::請在 GitHub Actions Secrets 設定 CLOUDFLARE_ACCOUNT_ID 和 CLOUDFLARE_API_TOKEN，再重新執行。"
+            exit 1
+          fi
+
+      - name: 發布到 Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=art-web --branch=main
