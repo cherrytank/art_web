@@ -90,15 +90,26 @@ const workCards = [...document.querySelectorAll('.work-card')];
 const workGrid = document.querySelector('[data-work-grid]');
 const workSort = document.querySelector('[data-work-sort]');
 let oldestFirst = false;
+let oldestFirstCards;
+
+function buildOldestFirstOrder() {
+  // 先反轉原始列表，再依年份穩定排序，讓同年作品也能反向瀏覽。
+  // 非數字編號仍排在同年最後，避免把 no142 等代碼當成年份編號。
+  return [...workCards].reverse()
+    .map(card => ({
+      card,
+      year: Number(card.dataset.year) || Infinity,
+      numbered: /^\d+$/.test(card.querySelector('.work-number').textContent.trim()),
+    }))
+    .sort((a, b) => a.year - b.year || Number(b.numbered) - Number(a.numbered))
+    .map(item => item.card);
+}
 
 function setWorkOrder(oldest) {
   if (!workSort || !workGrid || oldest === oldestFirst) return;
   oldestFirst = oldest;
-  // 只調整年份順序，同年維持建置時的編號升序，未填年份的作品排最後。
-  const ordered = oldest ? [...workCards].sort((a, b) =>
-    (Number(a.dataset.year) || Infinity) - (Number(b.dataset.year) || Infinity)
-  ) : workCards;
-  workGrid.append(...ordered);
+  if (oldest && !oldestFirstCards) oldestFirstCards = buildOldestFirstOrder();
+  workGrid.append(...(oldest ? oldestFirstCards : workCards));
   workSort.textContent = oldest ? '↑ 舊到新' : '↓ 新到舊';
   workSort.setAttribute('aria-label', oldest
     ? '目前由舊到新，切換為由新到舊'

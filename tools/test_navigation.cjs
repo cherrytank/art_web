@@ -5,6 +5,43 @@ const vm = require('node:vm');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../static/js/site.js'), 'utf8');
 const navigation = source.slice(source.indexOf('function readVisit('), source.indexOf("document.querySelectorAll('[data-gallery]')"));
 
+// 單一年份、搜尋及全部年份都要能切換順序，非數字編號保留在同年最後。
+function checkWorkOrder() {
+  const cards = ['026001', '026034', 'no142', '025001', '025002'].map((number, i) => ({
+    number, dataset: { year: i < 3 ? '2026' : '2025', search: number },
+    querySelector: () => ({ textContent: number }),
+  }));
+  let displayed = cards;
+  const grid = { append: (...items) => { displayed = items; } };
+  const sort = { addEventListener: (_, fn) => { sort.click = fn; }, setAttribute() {} };
+  const year = { value: 'all', addEventListener: (_, fn) => { year.change = fn; } };
+  const search = { value: '', addEventListener: (_, fn) => { search.input = fn; } };
+  const controls = { '[data-work-year]': year, '[data-work-sort]': sort,
+    '[data-work-search]': search, '[data-work-grid]': grid };
+  const script = source.slice(source.indexOf('const workSearch ='), source.indexOf('const articleFilters ='));
+  vm.runInNewContext(script, { document: {
+    querySelector: key => controls[key], querySelectorAll: () => cards,
+  } });
+  const visible = () => displayed.filter(card => !card.hidden).map(card => card.number);
+  year.value = '2026';
+  year.change();
+  sort.click();
+  assert.deepEqual(visible(), ['026034', '026001', 'no142']);
+  search.value = '026';
+  search.input();
+  sort.click();
+  assert.deepEqual(visible(), ['026001', '026034']);
+  search.value = '';
+  year.value = 'all';
+  year.change();
+  sort.click();
+  assert.deepEqual(visible(), ['025002', '025001', '026034', '026001', 'no142']);
+  year.value = '2025';
+  year.change();
+  assert.deepEqual(visible(), ['025002', '025001']);
+}
+checkWorkOrder();
+
 function environment(path, hash = '', saved = {}) {
   const state = { storage: new Map(Object.entries(saved)), scrolled: false, category: '', filtered: false };
   const card = { id: 'work-026012' };
