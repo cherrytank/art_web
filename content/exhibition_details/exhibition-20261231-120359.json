@@ -1,0 +1,62 @@
+{
+  "kind": "exhibition",
+  "slug": "exhibition-20261231-120359",
+  "year": "2020",
+  "month": "10",
+  "title_zh": "ART TAIPEI 台北國際藝術博覽會",
+  "title_en": "Art Taipei — Taipei Art Fair International",
+  "subtitle": "畫廊聯展",
+  "artist": "沈東榮 Laurent Shen",
+  "date": "2020.10.23-2020.10.26",
+  "venue": "台北世界貿易中心展覽大樓-世貿一館",
+  "city": "臺北",
+  "address": "臺北市信義區信義路五段五號",
+  "opening_hours": "",
+  "cover_image": "page-31a919f30069377499c401c1a9bdb7ebefb11f4c8526b4f68bf2fa36df3ef12f.jpg",
+  "cover_alt": "ART TAIPEI 台北國際藝術博覽會展覽主視覺",
+  "poster_image": "page-b6300f3bec1f3ddb0bec91b9dcccbe0e5576ded4e497e17135ccef281ec70001.jpg",
+  "poster_alt": "ART TAIPEI 台北國際藝術博覽會展覽海報",
+  "introduction": [
+    {
+      "type": "paragraph",
+      "text": "2020 ART TAIPEI 台北國際藝術博覽會 /宏藝術A03"
+    },
+    {
+      "type": "paragraph",
+      "text": "▍貴賓預展｜Preview Night\n2020/10/22(四) 18:00-21:00 開幕夜"
+    },
+    {
+      "type": "paragraph",
+      "text": "▍公眾展期｜Public Days\n2020/10/23(五) 14:00-19:00 至\n2020/10/26(一) 11:00-18:00 止"
+    },
+    {
+      "type": "paragraph",
+      "text": "地點：台北世貿中心一館\n地址：台灣台北市信義區信義路五段5號"
+    }
+  ],
+  "gallery": [
+    "page-05dda5bb32e8050def44068f8788e83f6907da2968b07d9c86f576b16eaa40f2.jpg",
+    "page-3aa7cd84ad80b5486f93af31ea7cf7fa5f51a26c26b2cb877824b11548f8a3db.jpg",
+    "page-3314e31bd9b58f904ee75a07f067335f05c2e9dd7ba3d93ea460b6b69b592c49.jpg",
+    "page-76542b50f66fcb052edc5571c9d79daef93a42f51edab3531c2334c73268c918.jpg",
+    "page-d41217fec1d016533a0f22d4160e582dd0e675549f87420f5a8af1620af49596.jpg",
+    "page-e9baa2c045753d956a14e1d273da55bd0da4b9912a8705dcf9307fe46a93575e.jpg"
+  ],
+  "selected_work_slugs": [
+    "work-20261130-184119",
+    "work-20261202-162917",
+    "work-20261202-163212",
+    "work-20261202-164021",
+    "work-20261203-102454",
+    "work-20261203-102643",
+    "work-20261203-102955",
+    "work-20261203-103651",
+    "work-20261203-115721"
+  ],
+  "publication": {
+    "title": "",
+    "image": "",
+    "alt": "",
+    "description": []
+  }
+}

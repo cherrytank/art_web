@@ -67,9 +67,19 @@
   },
   {
     "year": "2020",
-    "title": "靜觀・慢賞—沈東榮小品油畫展",
+    "title": "靜觀・慢賞",
     "venue": "立法院文化走廊",
-    "city": "臺北"
+    "city": "臺北",
+    "month": "11",
+    "slug": "exhibition-d7e6cec89d71"
+  },
+  {
+    "year": "2020",
+    "month": "10",
+    "title": "ART TAIPEI 台北國際藝術博覽會",
+    "venue": "台北世界貿易中心展覽大樓-世貿一館",
+    "city": "臺北",
+    "slug": "exhibition-20261231-120359"
   },
   {
     "year": "2019–2023",
@@ -79,15 +89,19 @@
   },
   {
     "year": "2019",
-    "title": "山水有情—沈東榮個展",
+    "title": "山水有情",
     "venue": "宏藝術",
-    "city": "臺北"
+    "city": "臺北",
+    "month": "6",
+    "slug": "exhibition-9754179f2266"
   },
   {
     "year": "2018",
-    "title": "紙上雲煙—沈東榮油畫個展",
+    "title": "紙上雲煙",
     "venue": "高雄市立文化中心至真一、二館",
-    "city": "高雄"
+    "city": "高雄",
+    "month": "12",
+    "slug": "exhibition-798fa8cbcae1"
   },
   {
     "year": "2017",

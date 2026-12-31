@@ -1,0 +1,48 @@
+{
+  "title_en": "",
+  "subtitle": "油畫個展",
+  "artist": "沈東榮Laurent Shen",
+  "date": "2019.06.13-2019.07.21",
+  "address": "臺北市大安區安和路二段197號1、2樓",
+  "opening_hours": "週一至週六 11:00–19:00，週日公休",
+  "cover_image": "page-d5e9dc934fef081f730e9312ac98be0cfe99481cb2c523bd6d2f5050822c5d79.jpg",
+  "poster_image": "",
+  "kind": "exhibition",
+  "slug": "exhibition-9754179f2266",
+  "title_zh": "山水有情",
+  "year": "2019",
+  "month": "6",
+  "venue": "宏藝術",
+  "city": "臺北",
+  "cover_alt": "山水有情—沈東榮個展",
+  "poster_alt": "山水有情—沈東榮個展",
+  "introduction": [
+    {
+      "type": "paragraph",
+      "text": "沈東榮，宜蘭人，於中國美院取得美術學博士，以油畫為創作媒材，畫面蘊含著儒雅禪意，於油彩滴染堆疊的畫面，亦是以不同手法雜揉東西雙方的藝術優點，色彩溫潤，營造一處處美不勝收的空靈景致。自2015年「紅顏‧墨韻」後，沈東榮對風景畫題材有了更深層的領悟，開始走向潑墨(彩)路線，於寫實以及抽象之間找到良好平衡，呈現東西合併的新一代山水繪畫。"
+    },
+    {
+      "type": "paragraph",
+      "text": "展覽介紹｜轉載自 非池中藝術網"
+    }
+  ],
+  "selected_work_slugs": [
+    "work-20261207-163754",
+    "work-20261208-145717",
+    "work-20261208-150454",
+    "work-20261223-155020",
+    "work-20261223-160150"
+  ],
+  "publication": {
+    "title": "",
+    "image": "",
+    "alt": "",
+    "description": []
+  },
+  "gallery": [
+    "page-2903043e9b5f992d4eaf78c16c6dcd72b1af7fddb62da25f228319303f1bde65.jpg",
+    "page-006ee9ab8f16e194abea7b47d08e44e674a79f224eab8fb6507ebf9483caf3fc.jpg",
+    "page-81aad8e0f88b8960f9d7de3264c8ebd13107f9d2519974d7084996e6879a7a34.jpg",
+    "page-df5a4abda62baf8131b72079af68f0c8955a6e8a05d2c96abdcffac9ef0c4ab7.jpg"
+  ]
+}

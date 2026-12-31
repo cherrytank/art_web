@@ -1,0 +1,53 @@
+{
+  "title_en": "",
+  "subtitle": "油畫個展",
+  "artist": "沈東榮Laurent Shen",
+  "date": "2020.11.02-2021.1.03",
+  "address": "臺北市中正區中山南路1號",
+  "opening_hours": "週一至週五 09:00–12:00、14:00–17:00",
+  "cover_image": "page-756eb1fdc8d4a40b992a33c8772c30c758d8716a5ed9bedacb79f2db325353ff.jpg",
+  "poster_image": "page-c98195a6c91572f9d8db3980ea843dd51fb9a0e45343ca06b2e66ffcd62c26b2.jpg",
+  "kind": "exhibition",
+  "slug": "exhibition-d7e6cec89d71",
+  "title_zh": "靜觀・慢賞",
+  "year": "2020",
+  "month": "11",
+  "venue": "立法院文化走廊",
+  "city": "臺北",
+  "cover_alt": "靜觀・慢賞—沈東榮小品油畫展",
+  "poster_alt": "靜觀・慢賞—沈東榮小品油畫展",
+  "introduction": [
+    {
+      "type": "paragraph",
+      "text": "國立歷史博物館自2000年起，每年協助立法院辦理多項國會藝廊及文化走廊臺灣中青生代藝術家創作展，宣揚推廣本土藝術。本年11月2日至明年1月3日，展出藝術家「靜觀．慢賞沈東榮小品油畫展」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "沈東榮出身宜蘭，結合藝術與哲學背景的他，並不執著於物象的描摹，而是擅以油彩捕捉景色與靜物的本質與神韻，運用油彩滴染技法展現作品的層次，使作品充滿淡雅的抽象詩意，又不失具體現實之形象，營造出有別於傳統風景繪畫的新境界。"
+    }
+  ],
+  "selected_work_slugs": [
+    "work-20261130-184331",
+    "work-20261202-154512",
+    "work-20261202-154813",
+    "work-20261202-162449",
+    "work-20261206-125257",
+    "work-20261208-152531",
+    "work-20261215-123511",
+    "work-20261215-125211",
+    "work-20261229-130240",
+    "work-20261229-162013"
+  ],
+  "publication": {
+    "title": "",
+    "image": "",
+    "alt": "",
+    "description": []
+  },
+  "gallery": [
+    "page-4ca35f68e6b1966eb4d23d3fde82f53230ea29c3cd459b122e3cfe55ec7b7e7e.jpg",
+    "page-e88dae84281616ca5fbe5cf1a219f7fecb0405592783116bcf50a63922342fdb.jpg",
+    "page-c0cde235f5ccbc04d918a782db7593eaae6553e6377ca955c9b9614f65b8482f.jpg",
+    "page-a10f90fb18dec8e97dc3b7dc5007d4136aafa9ab7190bebc59db0f189815035d.jpg"
+  ]
+}
