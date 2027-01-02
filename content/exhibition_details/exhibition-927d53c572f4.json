@@ -1,0 +1,71 @@
+{
+  "title_en": "",
+  "subtitle": "油畫個展",
+  "artist": "沈東榮Laurent Shen",
+  "date": "2016.02.02-2016.03.01",
+  "address": "臺北市中正區重慶南路一段30號",
+  "opening_hours": "週一至週五09:00–15:30",
+  "cover_image": "page-d3e69fe5e8304dabe9038a400ec4754ebfe55ad4b6d3ac6b570dd746bedfa141.jpg",
+  "poster_image": "page-d35cdfc39b3db1bccc0bb331d63132562c6717490a1ea176ea9fe779a3138d4d.jpg",
+  "kind": "exhibition",
+  "slug": "exhibition-927d53c572f4",
+  "title_zh": "春漾歲月",
+  "year": "2016",
+  "month": "02",
+  "venue": "第一銀行總行",
+  "city": "臺北",
+  "cover_alt": "春漾歲月—沈東榮油畫個展",
+  "poster_alt": "春漾歲月—沈東榮油畫個展",
+  "introduction": [
+    {
+      "type": "paragraph",
+      "text": "擁有北京中央美術學院博士學位的沈東榮老師，透過美學與哲學雙修的訓練基礎，讓他在創作上不停留於物象的描寫，而能緊扣表現美感與物象本質的哲學深層探討，從老師的作品中可以看出他繪畫手法的豐富性與對題材表現深刻性的累積成果。而「墨韻」則是近年來沈老師所欲探討的表現手法，透過西方的手法詮釋東方寫意的虛實、以顏料的薄透與堆疊造就不同的空間氛圍，藉由細緻的光影變化與豐富色彩展現水墨墨韻情調，呈現既古典又現代的美學觀，充滿詩意的色彩。"
+    },
+    {
+      "type": "paragraph",
+      "text": "   本次個展精選沈東榮老師近年來的作品，色彩繽紛而奪人眼簾，恰恰呼應春天百花綻放的大好時光。觀看老師的畫作彷彿悠遊於自然，天人合一，感受生命的喜悅，誠摯邀請各界蒞臨欣賞，一起徜徉於大自然中，讓大家擁有一趟動人的藝術饗宴，豐富您的心靈。"
+    },
+    {
+      "type": "paragraph",
+      "text": "展覽介紹｜轉載自「第一銀行」官方網站"
+    }
+  ],
+  "selected_work_slugs": [
+    "work-20261229-115107",
+    "work-20261229-115959",
+    "work-20261229-120719",
+    "work-20261229-120932",
+    "work-20261229-121220",
+    "work-20261229-122212",
+    "work-20261229-122425",
+    "work-20261229-123503",
+    "work-20261229-123722",
+    "work-20261229-124048",
+    "work-20261229-124459",
+    "work-20261229-124825",
+    "work-20261229-124936",
+    "work-20261229-125128",
+    "work-20261229-130806",
+    "work-20261229-130953",
+    "work-20261229-131240",
+    "work-20261229-131749",
+    "work-20270102-085915"
+  ],
+  "publication": {
+    "title": "",
+    "image": "",
+    "alt": "",
+    "description": []
+  },
+  "gallery": [
+    "page-4cb5ed24952dec568c0edb487b7f10b5282909e9961cce941c3965fab7d77341.jpg",
+    "page-54f7a6a67c10810a9a2a150c21fa63995a6def77f442c00b3e2a86b778dc6a86.jpg",
+    "page-b326ad9953d4e7ee99a027c764fe963ab616488fd48506c42bb4fa9c5628f3fd.jpg",
+    "page-d6a0f9d1e03bf79c4842eff5af0be33d893be71962bd8d891a76b7f3b24d3b29.jpg",
+    "page-32c2f3c17e9e4fa9b67b1dd028fdaa89e44f6279766198f16d8138c82dc47ad6.jpg",
+    "page-abbe67091c3ccfef9f1bc9df9368bea5958491d7492d82bf48bef5059f3ac295.jpg",
+    "page-cdf57433689097c7597f13111ced94b6006834af608f3629aa9dab422a09fa39.jpg",
+    "page-fe4a40e6c2806c72a4331eeff6cc06825a92958062b358e11f31c1ed11c6f07e.jpg",
+    "page-f95230495a76c8a1afc868f1e84f75834bd1c6146519b4ee23117d8a999eb1d7.jpg"
+  ]
+}
